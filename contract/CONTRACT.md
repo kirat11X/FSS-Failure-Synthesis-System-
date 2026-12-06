@@ -9,6 +9,8 @@ Ownership: Java validates, stores, recovers and retrieves events and never
 interprets payload bytes. Python decodes payloads and builds evidence, and never
 reads Java storage files.
 
+> **Live Integrated Java Store Note (`fss-core/`):** While this frozen **Contract v0** binary wire stream (`0x5A 0xF5`, 24B Little-Endian header, CRC-32C) defines the canonical Python-side envelope and vector fixtures (`fss_py/wire.py`, `fixtures/golden/*.bin`), the integrated Java `fss-core` storage & MQTT ingestion engine uses the configurable 20-byte Big-Endian `envelope.cfg` framing (`>IQII`: Agent ID, Timestamp `INT64`, Payload Length, Event Type) paired with 8-byte per-record `CRC32` in `blocks.dat` and persistent 4-byte length-prefixed JSON stdio IPC (`Retrieval.RetrievalMain` <-> `bridge/retrieval_ipc.py`). `bridge/java_retriever.py::convert_contract_v0_to_fss_bin` and `bridge/bin_rag_session.py` automatically convert Contract v0 (`0x5A 0xF5`) and ArduPilot DataFlash (`0xA3 0x95`) logs into `envelope.cfg` format prior to `Ingestion.FileIngestor` execution.
+
 ## 1. Conventions
 
 - All multi-byte integers are **little-endian**.

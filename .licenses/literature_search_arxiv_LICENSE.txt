@@ -1,0 +1,7 @@
+arXiv API Notice (literature-search-arxiv skill)
+Recorded: 2026-11-25T13:07:00+05:30
+
+Please check the arXiv API Terms of Use at:
+https://info.arxiv.org/help/api/index.html
+
+Always inspect the individual license of any arXiv paper or full-text PDF retrieved via the API before redistribution.

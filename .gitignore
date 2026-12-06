@@ -36,9 +36,12 @@ test_data/uploads/
 test_data/real_world/
 test_data/test-data/
 test_data/test-data
+test-data/
+target/
 
-# Downloaded research PDFs (keep research_papers/README.md only)
-research_papers/*/
+# Research papers directory (project papers, significance, and curated literature are tracked)
+# Add local scratch PDFs under research_papers/tmp/ if unversioned
+research_papers/tmp/
 
 # Editor and OS
 .idea/

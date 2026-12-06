@@ -55,8 +55,8 @@ ok "Java Storage & Retrieval IPC compiled"
 
 # Check Python packages
 if ! "$PYTHON" -c 'import yaml, streamlit' 2>/dev/null; then
-  warn "Installing missing Python packages from requirements-app.txt"
-  "$PYTHON" -m pip install -q -r requirements-app.txt || die "pip install failed"
+  warn "Installing missing Python packages from requirements.txt"
+  "$PYTHON" -m pip install -q -r requirements.txt || die "pip install failed"
 fi
 ok "PyYAML $("$PYTHON" -c 'import yaml; print(yaml.__version__)'), streamlit $("$PYTHON" -c 'import streamlit; print(streamlit.__version__)')"
 

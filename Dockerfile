@@ -44,9 +44,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 WORKDIR /app
 
 # Optimize build cache: install dependencies first
-COPY pyproject.toml requirements.txt requirements-app.txt ./
+COPY pyproject.toml requirements.txt ./
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    pip install --no-cache-dir -r requirements-app.txt
+    pip install --no-cache-dir -r requirements.txt
 
 # Copy repository source code
 COPY . .

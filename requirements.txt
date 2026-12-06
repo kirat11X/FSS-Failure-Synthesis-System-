@@ -1,7 +1,29 @@
+# ==============================================================================
+# Failure Synthesis System (FSS) — Python Dependencies (Unified)
+#
+# External local model runtimes (installed separately, not via pip):
+#   - Ollama (recommended): e.g. `ollama pull qwen3:4b-instruct-2507-q4_K_M` or
+#     `ollama pull qwen3:4b`. Active target order: qwen3:4b -> qwen2.5:3b ->
+#     qwen2.5:1.5b -> qwen2.5:7b.
+#   - Optional: llama-server (http://127.0.0.1:8080) or local Hugging Face
+#     weights at LOCAL_MODEL_PATH (requires torch + transformers).
+#   - Optional dense embedding & styled PDF export enhancements:
+#     sentence-transformers (CPU MiniLM fallback exists), reportlab (pure-Python
+#     PDF writer fallback exists).
+# ==============================================================================
+
+# Core decoding, schema validation, and hybrid retrieval
 PyYAML>=6.0
 pydantic>=2.0
 bm25s>=0.3.0
 numpy>=1.24
-requests>=2.28
 pymavlink>=2.4.0
+
+# Streamlit dashboard & Company Manual RAG document ingestion (.pdf, .docx)
+streamlit>=1.40
+pypdf>=5.0
+python-docx>=1.1
+
+# Verification & property-based test suite
 pytest>=7
+hypothesis>=6.0

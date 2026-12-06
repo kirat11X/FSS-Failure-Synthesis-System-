@@ -195,7 +195,7 @@ def _extract_pdf(path: Path) -> tuple[str, list[_Section], str]:
     try:
         from pypdf import PdfReader
     except ImportError as exc:
-        raise KnowledgeBaseError("PDF indexing requires `pypdf`; install requirements-app.txt") from exc
+        raise KnowledgeBaseError("PDF indexing requires `pypdf`; install requirements.txt") from exc
 
     reader = PdfReader(str(path))
     metadata = reader.metadata
@@ -212,7 +212,7 @@ def _extract_docx(path: Path) -> tuple[str, list[_Section], str]:
         from docx import Document
     except ImportError as exc:
         raise KnowledgeBaseError(
-            "DOCX indexing requires `python-docx`; install requirements-app.txt"
+            "DOCX indexing requires `python-docx`; install requirements.txt"
         ) from exc
 
     document = Document(str(path))

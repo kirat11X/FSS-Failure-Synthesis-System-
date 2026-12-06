@@ -6,12 +6,14 @@ on:
       - main
       - master
       - integration-bridge
+      - linux_integration
       - "**/integration-bridge"
   pull_request:
     branches:
       - main
       - master
       - integration-bridge
+      - linux_integration
       - "**/integration-bridge"
   workflow_dispatch:
 
@@ -43,14 +45,13 @@ jobs:
 
       - name: Compile Java Core & Bridge Classes
         run: |
-          mvn -f fss-core/pom.xml compile
+          mvn -f pom.xml compile
           bash bridge/compile.sh
 
       - name: Install Python Dependencies & Editable Package
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          if [ -f requirements-app.txt ]; then pip install -r requirements-app.txt; fi
+          pip install -r requirements.txt
           pip install -e .
 
       - name: Verify Editable Install & Architecture

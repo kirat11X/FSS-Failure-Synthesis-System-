@@ -1,92 +1,88 @@
-# Research papers for FSS (Failure Synthesis System)
+# Research Papers, Literature Synthesis & Project Significance
 
-Ten papers downloaded from arXiv on 2026-10-09. Each PDF is at `<arXiv id>/paper.pdf`. Titles and abstracts below were checked against the downloaded PDFs. The "How it relates to FSS" lines are my own reading of how each paper connects to [FSS_PROJECT.md](../FSS_PROJECT.md), not claims made by the papers.
+This directory consolidates:
+1. All **Project Papers & Technical Specifications** ([`project_papers/`](project_papers/)),
+2. **Real-World & Industry Significance** ([`research_significance/`](research_significance/)), and
+3. **21 Downloaded Academic Research Papers** ([`literature/`](literature/)), including **11 curated comparative & motivation papers** demonstrating why **FSS** (Crash-Safe Java Store + Deterministic Binary Schema Decoding + Bounded IPC + Hybrid Manual RAG + Adversarial Citation Audit) succeeds where **manual logging**, **naive Log-RAG**, and **unconstrained Log-LLMs** fail.
 
-## At a glance
-
-| # | Paper | Year | Group | Why it matters to FSS |
-|---|---|---|---|---|
-| 1 | [RCACopilot: Automatic RCA via LLMs for Cloud Incidents](2305.15778/paper.pdf) | 2023 | RCA with LLMs | Closest prior system: LLM explains incidents from collected diagnostics |
-| 2 | [RCAgent: Cloud RCA by Autonomous Agents](2310.16340/paper.pdf) | 2023 | RCA with LLMs | LLM fetches its own extra data with tools (compare FSS follow-up retrieval) |
-| 3 | [Retrieval-Augmented Generation (RAG)](2005.11401/paper.pdf) | 2020 | LLM grounding | Foundation for the domain-knowledge step |
-| 4 | [Survey on Hallucination in LLMs](2311.05232/paper.pdf) | 2023 | LLM grounding | Explains why the output validator exists |
-| 5 | [Indirect Prompt Injection](2302.12173/paper.pdf) | 2023 | LLM safety | Why retrieved documents are quoted as data |
-| 6 | [Lost in the Middle](2307.03172/paper.pdf) | 2023 | LLM context | How to order and size the LLM context |
-| 7 | [Loghub](2008.06448/paper.pdf) | 2020 | Logs and datasets | Public log datasets for testing |
-| 8 | [System Log Parsing with LLMs: A Review](2504.04877/paper.pdf) | 2025 | Logs and datasets | Contrast: LLM parsing vs FSS deterministic decoding |
-| 9 | [ALFA: UAV Fault and Anomaly Dataset](1907.06268/paper.pdf) | 2019 | Drone datasets | Real fixed-wing flights with labeled faults |
-| 10 | [RflyMAD: Multicopter Fault Dataset](2311.11340/paper.pdf) | 2023 | Drone datasets | Multicopter faults, simulated and real |
+> **arXiv API & Licensing Notice:** External literature PDFs in [`literature/`](literature/) were retrieved from arXiv via the official API (`https://info.arxiv.org/help/api/index.html`). Consult each paper's individual license on arXiv before redistribution or derivative commercial use.
 
 ---
 
-## A. LLMs for root cause analysis (the problem FSS solves)
+## 1. Project Papers & Foundational Specifications (`project_papers/`)
 
-### 1. RCACopilot: Automatic Root Cause Analysis via Large Language Models for Cloud Incidents
-- **arXiv:** 2305.15778 (v4, 15 pages) · Chen et al., Microsoft and universities · [PDF](2305.15778/paper.pdf)
-- **What it does:** An on-call tool. It routes an incoming alert to a handler, collects diagnostic data, predicts a root-cause category and writes an explanation.
-- **Key result:** RCA accuracy up to 0.766 on a year of real Microsoft incidents. The data-collection part has run in production for 4+ years.
-- **How it relates to FSS:** The same shape of pipeline (collect evidence → LLM → explanation). RCACopilot predicts a category from past incidents. FSS instead cites specific events, checks every citation, and reports data gaps.
+| Artifact | Scope & Summary |
+|---|---|
+| [`FSS_RESEARCH_PAPER.md`](project_papers/FSS_RESEARCH_PAPER.md) | Primary academic manuscript by the PEC Chandigarh team detailing FSS's epistemic model (*decoded / documented / unknown*), bounded retrieval contract, crash-safe block storage, multi-domain schema design, and live Java+Python integration. |
+| [`FSS_Research_and_Plan.pdf`](project_papers/FSS_Research_and_Plan.pdf) (6 pp.) | Survey of drone/telemetry standards (IEEE 1936.1-2021, IEEE 1937.3-2024, ASTM F3411, MAVLink 2, PX4 ULog, ArduPilot DataFlash, MCAP) and public datasets (`ALFA`, `RflyMAD`, PX4 Flight Review), establishing that no IEEE standard defines an onboard multi-agent binary log format and no public corpus labels cross-agent fault cascades. |
+| [`Minor_Project_Failure_Synthesis_System.pdf`](project_papers/Minor_Project_Failure_Synthesis_System.pdf) (11 pp.) | Minor Project architecture proposal framing the multi-agent cyber-physical RCA problem, CRC-protected block logging, and cross-producer causality reconstruction. |
+| [`Software_Engineering_Lab_Project_Submission.pdf`](project_papers/Software_Engineering_Lab_Project_Submission.pdf) (20 pp.) | Complete Software Requirements Specification (`FR-01..13`, `NFR-01..10`), Data Flow Diagrams (DFD), Class Diagrams, and UML deployment diagrams. |
+| [`python_side.pdf`](project_papers/python_side.pdf) (21 pp.) | Engineering handoff specification establishing the strict Java/Python architectural boundary, 16 Hard Rules, deterministic decoder error contract, and 8-part synthesis schema. |
 
-### 2. RCAgent: Cloud Root Cause Analysis by Autonomous Agents with Tool-Augmented LLMs
-- **arXiv:** 2310.16340 (v3, 9 pages) · Wang et al., Alibaba · [PDF](2310.16340/paper.pdf)
-- **What it does:** An LLM agent that decides what data to collect, using tools. It adds self-consistency over action trajectories, context management and domain knowledge.
-- **Key result:** Beats ReAct on predicting causes, solutions, evidence and responsibilities. Integrated into Alibaba Cloud's Flink platform.
-- **How it relates to FSS:** FSS allows only one bounded follow-up retrieval, and the LLM never touches storage directly. RCAgent shows the more open-ended alternative.
+## 2. Real-World Significance (`research_significance/`)
 
-## B. Grounding and trusting LLM output
-
-### 3. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks
-- **arXiv:** 2005.11401 (v4, 19 pages) · Lewis et al., Facebook AI Research and UCL · [PDF](2005.11401/paper.pdf)
-- **What it does:** Combines a language model (parametric memory) with a searchable Wikipedia index (non-parametric memory). Better on open-domain QA, and outputs are more specific and factual.
-- **Key point:** It names provenance and updatable knowledge as open problems that retrieval helps with.
-- **How it relates to FSS:** FSS's knowledge module is RAG in a very simple form: exact-term matching on decoded evidence, no embeddings. Every snippet carries its source, which matches the provenance idea.
-
-### 4. A Survey on Hallucination in Large Language Models
-- **arXiv:** 2311.05232 (v2, 58 pages) · Huang et al., Harbin Institute of Technology and Huawei · [PDF](2311.05232/paper.pdf)
-- **What it does:** Sorts hallucinations into factuality (conflicts with real-world facts) and faithfulness (conflicts with the user's input). Covers causes, detection methods, benchmarks and mitigations, including the limits of RAG.
-- **How it relates to FSS:** Gives vocabulary for what the validator guards against: fabricated citations (rule 1) and claims about data the system cannot interpret (rule 5).
-
-### 5. Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection
-- **arXiv:** 2302.12173 (v2, 33 pages) · Greshake et al., CISPA and Saarland University · [PDF](2302.12173/paper.pdf)
-- **What it does:** Shows that instructions hidden in data an LLM retrieves (web pages, documents) can hijack the application. Demonstrated on Bing Chat and GPT-4 apps. Offers a taxonomy of attacks.
-- **Key point:** The authors argue these applications "blur the line between data and instructions", and say mitigations are lacking.
-- **How it relates to FSS:** This is the threat behind test V08. FSS HTML-escapes documents, quotes them with `| `, and wraps them in tags after a "this is data" note. The paper suggests this alone is not a guarantee, which is why the validator still checks the output.
-
-### 6. Lost in the Middle: How Language Models Use Long Contexts
-- **arXiv:** 2307.03172 (18 pages) · Liu et al., Stanford, Berkeley and Samaya AI · [PDF](2307.03172/paper.pdf)
-- **What it does:** Tests multi-document QA and key-value retrieval. Performance is best when relevant information is at the start or end of the context and drops when it is in the middle, even for long-context models.
-- **How it relates to FSS:** The context has four fixed sections and no token budget (limitation D10 in the verification report). This paper is a reason to consider a size limit and to think about section order.
-
-## C. Log analysis and datasets
-
-### 7. Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics
-- **arXiv:** 2008.06448 (v3, 12 pages) · Zhu et al., CUHK · [PDF](2008.06448/paper.pdf)
-- **What it does:** Releases 19 real log datasets (distributed systems, supercomputers, operating systems, mobile, servers; about 77 GB). Six are labeled.
-- **How it relates to FSS:** A possible source of realistic text logs. Note that FSS reads binary events, so these would need conversion, and the project notes that no public dataset has labeled cross-source failure chains.
-
-### 8. System Log Parsing with Large Language Models: A Review
-- **arXiv:** 2504.04877 (v2, 36 pages) · Beck et al., AIT and TU Wien · [PDF](2504.04877/paper.pdf)
-- **What it does:** Reviews 29 LLM-based log parsing methods and benchmarks seven on public datasets. It also looks at how comparable and reproducible the reported results are.
-- **How it relates to FSS:** These methods use an LLM to turn log messages into structured form. FSS takes the opposite approach: decoding is deterministic code driven by a schema, and the LLM never decides offsets, types or endianness (hard rule 9). Useful as a contrast in the report.
-
-## D. Drone fault datasets (the running example)
-
-### 9. ALFA: A Dataset for UAV Fault and Anomaly Detection
-- **arXiv:** 1907.06268 (v2, 6 pages) · Keipour, Mousaei, Scherer, Carnegie Mellon University · [PDF](1907.06268/paper.pdf)
-- **What it contains:** Real fixed-wing flights: 47 processed flights (23 engine failures plus 24 other control-surface faults), plus many hours of raw data. Ground-truth fault time and type are included, and so are loading tools and proposed metrics.
-- **Key point:** The authors say it is the only dataset of its kind with real flight data and faults, since most methods are tested in simulation.
-- **How it relates to FSS:** Realistic single-vehicle data for decoder testing. It is not multi-vehicle, so it cannot show cross-drone causes.
-
-### 10. RflyMAD: A Dataset for Multicopter Fault Detection and Health Assessment
-- **arXiv:** 2311.11340 (v2, 6 pages) · Le et al., Beihang University · [PDF](2311.11340/paper.pdf)
-- **What it contains:** 114 GB, 11 fault types, 6 flight statuses, 5,629 cases. Of these, 2,566 are software-in-the-loop, 2,566 hardware-in-the-loop and 497 real flights. Logs include ULog and telemetry.
-- **How it relates to FSS:** Multicopters match the drone-fleet scenario better than ALFA. Most of it is simulated, so treat results as realism checks, not proof on real fleets.
+- [`research_significance/README.md`](research_significance/README.md) — Executive summary of outage lessons and compliance drivers.
+- [`research_significance/IRL_SIGNIFICANCE.md`](research_significance/IRL_SIGNIFICANCE.md) — Deep postmortem & market survey covering AWS (`us-east-1` DynamoDB Oct 2025, S3 2017, Kinesis 2020), Cloudflare (Nov 2025 & 2017 leap-second), Roblox (73h Consul outage), Meta (Oct 2021), Google Cloud (Jun 2025), CrowdStrike (Jul 2024), NPCI UPI (Apr 2025), aviation black-box lessons (Alaska 1282, Air India AI171, FAA Feb 2026 25h CVR rule), regulatory mandates (CERT-In, DPDP 2025, SEBI CSCRF, OMB M-21-31, EU AI Act, NIS2), and tool comparisons.
 
 ---
 
-## Gaps and notes
+## 3. External Research Papers (`literature/`) — Quick Reference
 
-- **Not found:** No paper here covers clock skew across sources or cross-source causal reconstruction from binary logs, which is FSS's main niche. Classic work on logical clocks and distributed tracing (for example Lamport's "Time, Clocks, and the Ordering of Events") is not on arXiv, so I did not download it. It would fit well in a related-work section.
-- **Not found:** Crash-safe storage papers (write-ahead logging, ARIES) for the Java core are also not on arXiv.
-- **Scope:** I read the abstracts and first pages to verify identity and write these summaries. I did not read the full papers, so check details before citing numbers.
-- **Source of the files:** All PDFs came from `https://arxiv.org/pdf/<id>`. Versions are as listed above.
+### A. Why Not Manual / `printf` Logging or Brittle Text Log Parsing?
+
+| Paper | Venue / Year | Key Empirical Findings & Comparison to FSS | PDF |
+|---|---|---|---|
+| **Stop Paying by the Letter: Host-Side Tokenized Logging** (`2610.27356`) · Keller & Kumar | arXiv 2026 | Quantifies the heavy overhead of text `printf` formatting and bus stalls (`3.04–15.23 µs`/call, 61.7% on-core `vsprintf`, 84.7% bus stalls). Switching to fixed word-aligned binary tokens cuts trace sizes by **42.84%** and logging cycles by **2.74x–11.03x** (`100%` parity). **Direct justification for FSS's compact binary telemetry + offline schema decoding over manual text `printf` logs.** | [PDF](literature/2610.27356_Tokenized_Logging_vs_Printf.pdf) |
+| **Loghub-2.0: Large-Scale Evaluation for Log Parsing** (`2308.10828`) · Jiang et al. | ISSTA 2024 | Benchmarks 15 automated text log parsers across 14 large datasets (`~3.6M` lines each), proving unstructured text logs suffer severe template-parsing degradation on **rare diagnostic events** under real class imbalance. **In FSS, binary payloads use deterministic YAML schemas (`schemas/*.yaml`) with zero regex/template drift on rare fault codes.** | [PDF](literature/2308.10828_Loghub_2.0_Log_Parsing.pdf) |
+| **System Log Parsing with LLMs: A Review** (`2504.04877`) · Beck et al. | arXiv 2025 | Reviews 29 LLM log-parsing methods and benchmarks 7, exposing prompt sensitivity, non-determinism, and reproducibility issues. **Contrasts directly with FSS Hard Rule 9: LLMs must never parse raw logs or guess offsets/endianness.** | [PDF](literature/2504.04877_LLM_Log_Parsing_Review.pdf) |
+
+### B. Why Not "Just Put Raw Logs in a Vector DB (Naive Log-RAG)"?
+
+| Paper | Venue / Year | Key Empirical Findings & Comparison to FSS | PDF |
+|---|---|---|---|
+| **Seven Failure Points When Engineering a RAG System** (`2401.05856`) · Barnett et al. | arXiv 2024 | Experience report identifying 7 failure points in production RAG: missing content, missed top-ranked chunks, context omission (`not in context`), wrong extraction format, incomplete specificity, and runtime fragility. **Motivates FSS's hybrid `bm25s` + dense RRF manual retriever (`k=60`), Stage-0 `sufficiency_gate.py`, and pre-flight budget guard.** | [PDF](literature/2401.05856_Seven_Failure_Points_of_RAG.pdf) |
+| **RAGLog: Log Anomaly Detection using RAG** (`2311.05261`) · Pan et al. | arXiv 2023 | Early "chunk logs into a vector DB and do Q&A" baseline (`RAGLog`). Illustrates what naive Log-RAG looks like—no crash-safe block storage, no binary decoding, no time-window bounds, and no citation/hallucination audit. **Serves as direct architectural foil to FSS.** | [PDF](literature/2311.05261_RAGLog_Vector_RAG.pdf) |
+| **EnrichLog: Log Anomaly Detection via Knowledge-Enriched Fusion** (`2512.11997`) · Peng et al. | arXiv 2025 | Shows raw/template log prompting struggles on ambiguous log entries unless enriched with both external corpus knowledge and local operational context. **Supports FSS's dual evidence + Company Manual RAG design.** | [PDF](literature/2512.11997_EnrichLog_Knowledge_Fusion.pdf) |
+| **ALCE: Enabling LLMs to Generate Text with Citations** (`2305.14627`) · Gao et al. | EMNLP 2023 | Proposes automatic citation evaluation (fluency, correctness, citation precision/recall), finding even top LLMs fail complete citation support up to **50% of the time** when retrieving multi-source evidence. **Directly motivates FSS's 4-tier `CitationAuditor` and citation precision/recall confusion matrices.** | [PDF](literature/2305.14627_ALCE_Citation_Evaluation.pdf) |
+| **Lost in the Middle: How LLMs Use Long Contexts** (`2307.03172`) · Liu et al. | TACL / arXiv 2023 | Proves U-curve recall failure when dumping huge contexts into LLMs—relevant clues buried mid-prompt get ignored. **Justifies FSS's deterministic steady-state compaction and Qwen3 BPE pre-flight budget guard (`preflight_budget_guard`) rather than raw log dumping.** | [PDF](literature/2307.03172_Lost_in_the_Middle.pdf) |
+| **Survey on Hallucination in LLMs** (`2311.05232`) · Huang et al. | arXiv 2023 | Taxonomizes faithfulness vs factuality hallucinations and explains why RAG alone cannot prevent fabricated citations or ungrounded inferences. **Foundation for FSS's epistemic tag separation (`observed_facts` vs `inferences`).** | [PDF](literature/2311.05232_Hallucination_Survey.pdf) |
+| **Indirect Prompt Injection** (`2302.12173`) · Greshake et al. | AISec / arXiv 2023 | Shows untrusted retrieved documents can inject instructions into LLM workflows. **Why FSS escapes/quotes manual chunks as non-executable evidence and enforces structured JSON schema validation + `CitationAuditor`.** | [PDF](literature/2302.12173_Indirect_Prompt_Injection.pdf) |
+| **Retrieval-Augmented Generation (RAG)** (`2005.11401`) · Lewis et al. | NeurIPS 2020 | Seminal RAG formulation pairing parametric generation with inspectable, provenance-bearing non-parametric memory. **Basis for FSS's chunk provenance (`source_filename`, `page_number`, `section`).** | [PDF](literature/2005.11401_RAG_Knowledge_Intensive_NLP.pdf) |
+
+### C. Why Decoupled Deterministic Extraction + Audited RCA Beats Standalone Log-LLMs & Open-Ended Agents?
+
+| Paper | Venue / Year | Key Empirical Findings & Comparison to FSS | PDF |
+|---|---|---|---|
+| **EviRCA: Decoupling Evidence Extraction from Reasoning** (`2609.19825`) · Wang et al. | arXiv 2026 | Shows letting LLMs inspect/query raw telemetry directly causes high cost, instability, and low accuracy (**15.2%** on OpenRCA). Decoupling **deterministic evidence extraction** from **read-only LLM reasoning** over compact observations boosts correctness to **40.6%–43.9%**, cuts tokens **15–26x**, and speeds execution **3–20x**. **Independent empirical validation of FSS's Java + Deterministic Decoder -> Structured LLM boundary.** | [PDF](literature/2609.19825_EviRCA_Decoupled_Evidence.pdf) |
+| **OpenRCA 2.0: Causal Process Supervision** (`2606.27154`) · Fang et al. | arXiv 2026 | Tests 11 frontier LLMs on 500 causal RCA cases (`PAVE`): models average only **20.7%** exact root-cause recovery, and despite naming a right service in **76.0%** of runs, only ground a valid causal propagation path **61.5%** of the time (**"ungrounded diagnosis"**). **Validates FSS's strict separation of `observed_facts`, `inferences`, `uncertainties`, and post-hoc `CitationAuditor`.** | [PDF](literature/2606.27154_OpenRCA_2.0_Causal_Supervision.pdf) |
+| **Stalled, Biased, and Confused: Uncovering Reasoning Failures in LLM RCA** (`2601.22208`) · Riddell et al. | FORGE 2026 | Executes **48,000 simulated failure scenarios** (228 execution-days across 6 LLMs on GAIA & OpenRCA), cataloguing **16 recurring LLM RCA failure modes** including stalling, confirmation bias, and multi-hop confusion under raw telemetry volume. **Motivates FSS's independent Reviewer loop + `MAX_JAVA_RETRIEVAL_CALLS = 3` + ForceBench overclaim guard.** | [PDF](literature/2601.22208_LLM_RCA_Reasoning_Failures.pdf) |
+| **RCAEval: Benchmark for Microservice RCA** (`2412.17015`) · Pham et al. | WWW 2025 | Provides 735 failure cases across Online Boutique, Sock Shop, and Train Ticket with 15 baselines. **FSS includes Online Boutique (`test_data_and_manuals/03_real_rcaeval_microservices/`) directly in its verification suite.** | [PDF](literature/2412.17015_RCAEval_Microservice_Benchmark.pdf) |
+| **LogLLM: Log-Based Anomaly Detection with LLMs** (`2411.08561`) · Guan et al. | arXiv 2024 | Pairs BERT encoders + Llama decoders for text-log anomaly classification (`+6.6%` F1). **Demonstrates why open-source Log-LLMs only solve sequence classification on text logs—not crash-safe binary ingestion, manual RAG, clock-skew hedging, or cited cross-source RCA.** | [PDF](literature/2411.08561_LogLLM_Anomaly_Detection.pdf) |
+| **RCACopilot: Automatic Cloud Incident RCA** (`2305.15778`) · Chen et al. | EuroSys 2024 | Production Microsoft two-stage pipeline (`0.766` category accuracy) pairing deterministic diagnostic handlers with LLM classification. **FSS extends this two-stage model to binary payloads, cross-source unsynchronized clocks, local models, and adversarial citation auditing.** | [PDF](literature/2305.15778_RCACopilot.pdf) |
+| **RCAgent: Tool-Augmented Autonomous Cloud RCA** (`2310.16340`) · Wang et al. | arXiv 2023 | Alibaba Flink LLM agent using open-ended data collection tools. **FSS purposefully replaces unbounded agent loops with a contract-enforced 3-call Java IPC boundary (`<= 1 h`, `<= 5,000` records/call) and 5-axis ForceBench warrant auditing.** | [PDF](literature/2310.16340_RCAgent.pdf) |
+
+### D. Benchmark Log & UAV Fault Datasets
+
+| Paper | Venue / Year | Contents & Relevance to FSS | PDF |
+|---|---|---|---|
+| **Loghub: Large Collection of System Log Datasets** (`2008.06448`) · Zhu et al. | arXiv 2020 | 19 distributed/system text log datasets (`~77 GB`). Distributed HDFS/cluster failure logs from this ecosystem appear in `test_data_and_manuals/05_real_loghub_cluster/`. | [PDF](literature/2008.06448_Loghub_Datasets.pdf) |
+| **ALFA: Dataset for UAV Fault & Anomaly Detection** (`1907.06268`) · Keipour et al. | IJRR 2021 | 47 processed real fixed-wing flights (23 engine + 24 control faults) with ground-truth timestamps. Single-vehicle baseline; underscores absence of public multi-UAV cross-agent faults. | [PDF](literature/1907.06268_ALFA_UAV_Fault_Dataset.pdf) |
+| **RflyMAD: Multicopter Fault Dataset** (`2311.11340`) · Le et al. | IJRR 2025 | 114 GB across 11 fault types (5,629 SIL/HIL/real multicopter cases, including PX4 ULog telemetry). Direct realism check for FSS's `schemas/drone_v0.yaml` & `scripts/convert_rflymad_to_fss.py`. | [PDF](literature/2311.11340_RflyMAD_Multicopter_Dataset.pdf) |
+
+---
+
+## 4. Detailed Paper Summaries & Comparative Takeaways
+
+### Project Papers (`project_papers/`)
+1. **[`FSS_RESEARCH_PAPER.md`](project_papers/FSS_RESEARCH_PAPER.md)**: Presents the complete end-to-end architecture and formal invariants of the Failure Synthesis System—separating evidence capture (`fss-core`), deterministic schema decoding (`fss_py`), manual RAG (`HybridRetriever`), and verification (`CitationAuditor`). Explains why raw telemetry bytes must never cross into the LLM context and details the 3-level epistemic taxonomy (*decoded*, *documented*, *unknown*).
+2. **[`FSS_Research_and_Plan.pdf`](project_papers/FSS_Research_and_Plan.pdf)**: Reviews civil UAS standards (`IEEE 1936.1-2021`, `IEEE 1937.3-2024`, `ASTM F3411-22a`) and autopilot log specifications (`MAVLink 2`, `PX4 ULog`, `ArduPilot DataFlash`, `MCAP`), concluding that existing standards govern framework semantics or link packets rather than uniform crash-recoverable cross-agent diagnostic storage.
+3. **[`Minor_Project_Failure_Synthesis_System.pdf`](project_papers/Minor_Project_Failure_Synthesis_System.pdf)**: Motivates FSS via multi-drone formation failures (LiDAR timeout on one node triggering avoidance departure on a neighbor), defining block-level persistence, CRC verification, and cross-node causal synthesis.
+4. **[`Software_Engineering_Lab_Project_Submission.pdf`](project_papers/Software_Engineering_Lab_Project_Submission.pdf)**: Formalizes functional (`FR-01..13`) and non-functional (`NFR-01..10`) requirements alongside DFD Level-0/1/2, Class, and UML diagrams spanning Java storage, ingestion, retrieval, and Python synthesis.
+5. **[`python_side.pdf`](project_papers/python_side.pdf)**: Specifies the frozen Python boundary contract, 16 Hard Rules, deterministic decoding guarantees (`UNKNOWN_EVENT_TYPE`, `MALFORMED_PAYLOAD`, `PARTIALLY_DECODED`), clock-skew caveats, and structured 8-part synthesis format.
+
+### Literature Comparisons (`literature/`)
+1. **Binary Tokenization vs. `printf`/Manual Text Logs (`2610.27356`)**: Demonstrates across 1,716 paired SoC simulation runs that formatting human-readable text strings in runtime telemetry incurs massive CPU formatting (`61.7%`) and bus-stall overhead (`84.7%`), whereas fixed-width tokenized binary logging eliminates formatting bottlenecks and shrinks traces by `42.84%`. FSS applies this principle to distributed edge/cloud telemetry by storing compact binary payloads in Java `BlockStore` and deferring schema decoding cleanly to Python at investigation time.
+2. **Parser Brittleness Under Rare Faults (`2308.10828`, `2504.04877`)**: `Loghub-2.0` shows classic regex/tree log parsers fail disproportionately on rare anomalous templates (which represent actual failures), while the 2025 LLM log-parsing review shows LLM parsers remain non-deterministic and sensitive to prompt wording. FSS avoids parser heuristics altogether via static versioned YAML schemas (`schemas/*.yaml`) with strict byte bounds checks.
+3. **Why Naive Log-RAG Falls Short (`2401.05856`, `2311.05261`, `2512.11997`, `2307.03172`)**: `RAGLog` embeds raw log chunks into a vector store for direct Q&A. As `Seven Failure Points` (`2401.05856`) and `Lost in the Middle` (`2307.03172`) show, flat vector chunking drops rare hex codes, misses multi-hop causal precursors buried mid-context, and hallucinates when retrieval returns incomplete or noisy text. `EnrichLog` (`2512.11997`) confirms raw log entries require external domain knowledge to disambiguate failures. FSS therefore applies **RAG strictly to Company Manuals & domain error-code references** (with `bm25s` preserving exact `0x...` hex and `ERR_...` identifiers + dense vectors via RRF `k=60`), while telemetry timelines come deterministically from bounded Java IPC queries compacted via anomaly-preserving run-length encoding.
+4. **Why Unaudited LLMs & Open Agents Fail RCA (`2305.14627`, `2609.19825`, `2606.27154`, `2601.22208`)**: `ALCE` (`2305.14627`) exposes high citation-support gaps even in strong models; `OpenRCA 2.0` (`2606.27154`) coins *"ungrounded diagnosis"* after showing 11 frontier LLMs recover exact root-cause sets in only `20.7%` of cases and fail causal path grounding ~`38.5%` of the time even when guessing a guilty service; and `FORGE 2026` (`2601.22208`) catalogues 16 reasoning failures (`stalled`, `biased`, `confused`) over 48,000 RCA runs. Conversely, `EviRCA` (`2609.19825`) achieves a **~2.7x accuracy jump (`15.2%` -> `40.6–43.9%`)** with **15–26x fewer tokens** specifically by decoupling deterministic evidence extraction from bounded read-only LLM reasoning—precisely the architecture FSS enforces alongside `CitationAuditor` and independent Reviewer verification.
+5. **Comparison Against Open-Source Log-LLM & Agent Pipelines (`2411.08561`, `2305.15778`, `2310.16340`, `2412.17015`)**: `LogLLM` (`2411.08561`) aligns BERT+Llama exclusively for anomaly classification on plain-text logs, lacking binary storage/decoding, manual RAG, or cited RCA generation. `RCACopilot` (`2305.15778`) and `RCAgent` (`2310.16340`) pioneer automated cloud incident workflows, yet remain tailored to instrumented cloud text/trace pipelines and unconstrained tool trajectories, whereas FSS targets cross-domain binary/hybrid telemetry with explicit crash durability, clock-skew humility, bounded retrieval guarantees, and adversarial claim verification—tested across multi-domain suites including `RCAEval` (`2412.17015`) and UAV fault benchmarks (`1907.06268`, `2311.11340`).

@@ -1,4 +1,4 @@
-# FSS decoder schema for the v0 demo fleet (fixtures + DEMO.md).
+# FSS decoder schema for the v0 demo fleet (fixtures).
 #
 # Schema  = HOW to decode bytes (offset, type, size, endian).
 # Enums   = documented meaning of integer codes. Unmapped codes decode as the
