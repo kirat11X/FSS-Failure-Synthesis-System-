@@ -21,6 +21,12 @@
 > [Technical Walkthrough (Video)](FSS_Project_Technical_Walkthrough.mp4) ·
 > [Research & Literature](research_papers/README.md)
 
+<p align="center">
+  <img src="assets/screenshots/fss_walkthrough.gif" alt="Failure Synthesis System End-to-End Walkthrough" width="95%" />
+  <br />
+  <em>End-to-end technical walkthrough: Java 21 BlockStore, Bounded Stdio IPC, Deterministic YAML Decoding, Hybrid Manual RAG & Live Dual-Tab Streamlit RCA (full HD video: <a href="FSS_Project_Technical_Walkthrough.mp4">FSS_Project_Technical_Walkthrough.mp4</a>).</em>
+</p>
+
 ---
 
 ## Problem Statement
